@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The North Signal - IA</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div class="brand-lockup">
+            <img
+              class="brand-logo"
+              src="assets/the-north-traders-logo-transparent.png"
+              alt="The North Traders"
+            />
+            <div>
+              <h1>The North Signal - IA</h1>
+            </div>
+          </div>
+          <div class="top-actions">
+            <div class="clock">
+              <label class="timezone-field">
+                <span>Horario local</span>
+                <select id="countrySelect">
+                  <option value="America/Mexico_City">Mexico</option>
+                  <option value="America/Bogota" selected>Colombia</option>
+                  <option value="America/Lima">Peru</option>
+                  <option value="America/Guayaquil">Equador</option>
+                  <option value="America/Caracas">Venezuela</option>
+                  <option value="America/La_Paz">Bolivia</option>
+                  <option value="America/Santiago">Chile</option>
+                  <option value="America/Argentina/Buenos_Aires">Argentina</option>
+                  <option value="America/Asuncion">Paraguai</option>
+                  <option value="America/Montevideo">Uruguai</option>
+                  <option value="America/Panama">Panama</option>
+                  <option value="America/Costa_Rica">Costa Rica</option>
+                  <option value="America/Guatemala">Guatemala</option>
+                  <option value="America/Tegucigalpa">Honduras</option>
+                  <option value="America/Managua">Nicaragua</option>
+                  <option value="America/El_Salvador">El Salvador</option>
+                  <option value="America/Santo_Domingo">Republica Dominicana</option>
+                  <option value="America/Puerto_Rico">Porto Rico</option>
+                  <option value="America/Havana">Cuba</option>
+                  <option value="America/Jamaica">Jamaica</option>
+                  <option value="America/Port-au-Prince">Haiti</option>
+                  <option value="America/Belize">Belize</option>
+                  <option value="America/Guyana">Guiana</option>
+                  <option value="America/Paramaribo">Suriname</option>
+                </select>
+              </label>
+              <strong id="localClock">--:--:--</strong>
+              <small id="utcClock">UTC --:--:--</small>
+            </div>
+            <div class="menu-wrap">
+              <button id="menuButton" class="menu-button" type="button" aria-expanded="false">
+                Menu
+              </button>
+              <nav id="appMenu" class="app-menu" aria-label="Menu principal">
+                <button type="button" data-panel="instructions">Instrucoes</button>
+                <button type="button" data-panel="signalHistory">Historico de sinais</button>
+                <button type="button" data-panel="questionHistory">Historico de duvidas</button>
+                <button type="button" data-panel="account">Minha conta</button>
+                <button id="logoutButton" type="button">Sair</button>
+              </nav>
+            </div>
+          </div>
+        </header>
+
+        <section class="chart-stage" aria-label="Area do grafico">
+          <div class="canvas-wrap">
+            <canvas id="chartCanvas" width="1280" height="720"></canvas>
+            <div id="emptyState" class="empty-state">
+              <label class="upload-zone chart-upload-zone" for="screenshotInput">
+                <input id="screenshotInput" type="file" accept="image/*" />
+                <span class="upload-icon">^</span>
+                <strong>Enviar print</strong>
+                <small>Captura do grafico em vela de 1 minuto</small>
+              </label>
+              <span>A ferramenta marca leitura visual, suporte, resistencia, medias e bandas estimadas.</span>
+            </div>
+          </div>
+          <div class="chart-toolbar">
+            <button class="tool-button active" type="button" data-overlay="full" title="Mostrar marcacoes">
+              <span class="icon">O</span>
+            </button>
+            <button class="tool-button" type="button" data-overlay="levels" title="Mostrar suportes e resistencias">
+              <span class="icon">=</span>
+            </button>
+            <button class="tool-button" type="button" data-overlay="clean" title="Limpar marcacoes">
+              <span class="icon">x</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="chart-actions actions" aria-label="Acoes da analise">
+          <button id="analyzeButton" class="primary-button" type="button">Gerar sinal</button>
+          <button id="resetButton" class="secondary-button" type="button">Reiniciar</button>
+        </section>
+      </section>
+
+      <aside class="control-panel">
+        <section class="panel-section mode-section">
+          <h2>Modo de analise</h2>
+          <div class="mode-tabs" role="tablist" aria-label="Modo de analise">
+            <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="basic">
+              Basico
+            </button>
+            <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="pro">
+              Pro
+            </button>
+          </div>
+          <p id="modeHint" class="mode-hint">
+            Para alunos iniciantes: envie o print e a leitura visual gera o sinal automaticamente.
+          </p>
+        </section>
+
+        <section class="panel-section">
+          <h2>Contexto</h2>
+          <div class="field-grid">
+            <label>
+              Ativo ou par
+              <select id="assetSelect">
+                <optgroup label="Cripto OTC">
+                  <option value="otc:BTC">Bitcoin OTC</option>
+                  <option value="otc:ETH">Ethereum OTC</option>
+                  <option value="otc:SOL">Solana OTC</option>
+                  <option value="otc:ADA">Cardano OTC</option>
+                </optgroup>
+                <optgroup label="Pares OTC">
+                  <option value="otc:EURUSD">EUR/USD OTC</option>
+                  <option value="otc:GBPUSD">GBP/USD OTC</option>
+                  <option value="otc:USDJPY">USD/JPY OTC</option>
+                  <option value="otc:AUDCAD">AUD/CAD OTC</option>
+                  <option value="otc:EURJPY">EUR/JPY OTC</option>
+                </optgroup>
+                <optgroup label="Pares normais">
+                  <option value="normal:EURUSD">EUR/USD</option>
+                  <option value="normal:GBPUSD">GBP/USD</option>
+                  <option value="normal:USDJPY">USD/JPY</option>
+                  <option value="normal:AUDUSD">AUD/USD</option>
+                  <option value="normal:USDCAD">USD/CAD</option>
+                  <option value="normal:EURJPY">EUR/JPY</option>
+                </optgroup>
+              </select>
+            </label>
+            <label>
+              Timeframe
+              <select id="timeframeSelect">
+                <option value="1m">1 minuto</option>
+              </select>
+            </label>
+            <label>
+              Hora UTC do print
+              <input id="chartTime" type="time" step="60" />
+            </label>
+            <label>
+              Protecoes
+              <select id="protectionsSelect">
+                <option value="1">1 protecao</option>
+                <option value="2" selected>2 protecoes</option>
+                <option value="3">3 protecoes</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section id="basicPanel" class="panel-section">
+          <h2>Analise de tendencia</h2>
+          <div class="auto-readout">
+            <div>
+              <span>Leitura visual</span>
+              <strong id="autoTrend">Aguardando print</strong>
+            </div>
+            <div>
+              <span>Forca visual</span>
+              <strong id="autoConfidence">--</strong>
+            </div>
+            <div>
+              <span>Regiao</span>
+              <strong id="autoBand">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <section id="proPanel" class="panel-section hidden-panel">
+          <h2>Indicadores Pro</h2>
+          <div class="segmented" role="group" aria-label="Tendencia visual">
+            <button type="button" class="segment" data-trend="alta">Alta</button>
+            <button type="button" class="segment active" data-trend="lateral">Lateral</button>
+            <button type="button" class="segment" data-trend="baixa">Baixa</button>
+          </div>
+
+          <label class="range-field">
+            RSI
+            <span id="rsiValue">42</span>
+            <input id="rsiInput" type="range" min="10" max="90" value="42" />
+          </label>
+
+          <label>
+            Posicao nas Bollinger
+            <select id="bandSelect">
+              <option value="lower">Tocando banda inferior</option>
+              <option value="middle" selected>No meio das bandas</option>
+              <option value="upper">Tocando banda superior</option>
+            </select>
+          </label>
+
+          <label>
+            Medias moveis
+            <select id="maSelect">
+              <option value="bullish">MME 9 acima da MME 21</option>
+              <option value="neutral" selected>MMEs emboladas</option>
+              <option value="bearish">MME 9 abaixo da MME 21</option>
+            </select>
+          </label>
+        </section>
+
+        <section id="resultPanel" class="result-panel" aria-live="polite">
+          <div class="status-pill neutral">Aguardando print</div>
+          <h2>Nenhuma analise gerada</h2>
+          <p>Use o modo Basico para gerar pelo print ou o modo Pro para informar indicadores.</p>
+        </section>
+
+        <section class="panel-section ai-panel">
+          <h2>Perguntar para IA</h2>
+          <div id="aiChat" class="ai-chat" aria-live="polite">
+            <div class="ai-message assistant">
+              Pergunte sobre o melhor momento, motivo da entrada, protecoes ou se vale aguardar.
+            </div>
+          </div>
+          <label class="question-field">
+            Sua duvida
+            <textarea
+              id="aiQuestion"
+              rows="3"
+              placeholder="Ex: Qual o melhor momento para entrar? Devo fazer protecao?"
+            ></textarea>
+          </label>
+          <button id="askAiButton" class="primary-button" type="button">Perguntar IA</button>
+        </section>
+
+        <p class="risk-note">
+          Conteudo educacional para opcoes binarias. Operacoes de 1 minuto tem risco elevado.
+          Nao existe sinal garantido; use gestao de banca e limite de exposicao.
+        </p>
+      </aside>
+    </main>
+
+    <section id="authGate" class="auth-gate">
+      <div class="auth-card">
+        <img
+          class="auth-logo"
+          src="assets/the-north-traders-logo-transparent.png"
+          alt="The North Traders"
+        />
+        <h2>The North Signal - IA</h2>
+        <p>Accede a tu cuenta para generar senales, analisis y resolver dudas con una IA especializada en trading.</p>
+        <p class="demo-access">Demo: teste@thenorth.com | Senha: 123456</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Acesso">
+          <button class="auth-tab active" type="button" data-auth-tab="login">Login</button>
+          <button class="auth-tab" type="button" data-auth-tab="register">Registro</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label>
+            Email
+            <input id="loginEmail" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            Senha
+            <input id="loginPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="primary-button" type="submit">Entrar</button>
+          <button id="forgotButton" class="text-button" type="button">Esqueci minha senha</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden-panel">
+          <label>
+            Nome
+            <input id="registerName" type="text" autocomplete="name" required />
+          </label>
+          <label>
+            Email
+            <input id="registerEmail" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            Telefone
+            <input id="registerPhone" type="tel" autocomplete="tel" required />
+          </label>
+          <label>
+            Senha
+            <input id="registerPassword" type="password" autocomplete="new-password" required />
+          </label>
+          <label>
+            Confirmacao de senha
+            <input id="registerConfirmPassword" type="password" autocomplete="new-password" required />
+          </label>
+          <button class="primary-button" type="submit">Criar conta</button>
+        </form>
+
+        <form id="forgotForm" class="auth-form hidden-panel">
+          <label>
+            Email cadastrado
+            <input id="forgotEmail" type="email" autocomplete="email" />
+          </label>
+          <button class="primary-button" type="submit">Recuperar senha</button>
+          <button class="text-button" type="button" data-auth-tab="login">Voltar ao login</button>
+        </form>
+
+        <p id="authMessage" class="auth-message"></p>
+      </div>
+    </section>
+
+    <section id="modalBackdrop" class="modal-backdrop hidden-panel">
+      <div class="modal-card">
+        <button id="modalCloseButton" class="modal-close" type="button" aria-label="Fechar">x</button>
+        <div id="modalContent"></div>
+      </div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
